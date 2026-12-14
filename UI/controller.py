@@ -59,5 +59,26 @@ class Controller:
         self._view.page.update()
 
     """Implementare la parte di ricerca del cammino minimo"""
-    # TODO
+    def handle_cammino_minimo(self, e):
+        try:
+            soglia = float(self._view.txt_soglia.value)
+        except ValueError:
+            self._view.show_alert("Inserisci un numero valido per la soglia.")
+            return
+
+        peso_minimo, percorso_minimo = self._model.calcola_cammino_minimo(soglia)
+        # peso_minimo, percorso_minimo = self._model.calcola_cammino_minimo_networkx(soglia)
+
+        self._view.lista_visualizzazione_3.controls.clear()
+        self._view.lista_visualizzazione_3.controls.append(ft.Text(f"Cammino minimo:"))
+
+        if len(percorso_minimo) == 0:
+            self._view.lista_visualizzazione_3.controls.append(ft.Text(f"Nessun cammino minimo rispetta i vincoli"))
+        else:
+            for i in range(len(percorso_minimo)-1):
+                u = self._model._dizionario_magazzini[percorso_minimo[i].id]
+                v = self._model._dizionario_magazzini[percorso_minimo[i+1].id]
+                self._view.lista_visualizzazione_3.controls.append(ft.Text(f"[{u.id}] {u} --> [{v.id}] {v} [peso: {self._model.G[u][v]['weight']:.2f}]"))
+
+        self._view.page.update()
 
